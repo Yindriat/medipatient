@@ -14,6 +14,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   phone?: string;
+  role?: 'PATIENT' | 'DOCTOR';
 }
 
 export interface ProfileDto {

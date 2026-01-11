@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, Sparkles, ArrowRight, ArrowLeft, Mail, Lock, User, Phone, Check, X } from 'lucide-react';
+import { Loader2, Sparkles, ArrowRight, ArrowLeft, Mail, Lock, User, Phone, Check, X, Stethoscope, UserCheck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import appIcon from '@/assets/app-icon.jpeg';
 
@@ -20,6 +21,7 @@ const RegisterForm = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
+  const [role, setRole] = useState<'PATIENT' | 'DOCTOR'>('PATIENT');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -86,7 +88,7 @@ const RegisterForm = () => {
       return;
     }
 
-    const { error } = await signUp(email, password, firstName, lastName, phone || undefined);
+    const { error } = await signUp(email, password, firstName, lastName, phone || undefined, role);
     
     if (error) {
       toast({
@@ -211,6 +213,27 @@ const RegisterForm = () => {
                     className="w-full h-12 pr-4 bg-muted/50 border-border/50 text-foreground placeholder:text-muted-foreground rounded-xl text-base focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
                   />
                 </div>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                  Rôle *
+                </label>
+                <Select value={role} onValueChange={(value: 'PATIENT' | 'DOCTOR') => setRole(value)}>
+                  <SelectTrigger className="w-full h-12 bg-muted/50 border-border/50 text-foreground rounded-xl text-base focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                    <SelectValue placeholder="Sélectionnez votre rôle" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PATIENT" className="flex items-center gap-2">
+                      <UserCheck className="w-4 h-4" />
+                      Patient
+                    </SelectItem>
+                    <SelectItem value="DOCTOR" className="flex items-center gap-2">
+                      <Stethoscope className="w-4 h-4" />
+                      Médecin
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <Button 

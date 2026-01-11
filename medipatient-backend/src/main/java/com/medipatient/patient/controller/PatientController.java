@@ -127,4 +127,13 @@ public class PatientController {
         List<Object[]> stats = patientService.getBloodTypeStatistics();
         return ResponseEntity.ok(stats);
     }
+
+    @GetMapping("/doctor/{doctorUserId}")
+    public ResponseEntity<Page<PatientDto>> getPatientsByDoctor(
+            @PathVariable UUID doctorUserId,
+            @PageableDefault(size = 20, sort = "user.lastName") Pageable pageable) {
+
+        Page<PatientDto> patients = patientService.getPatientsByDoctorUserId(doctorUserId, pageable);
+        return ResponseEntity.ok(patients);
+    }
 }

@@ -10,7 +10,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, firstName: string, lastName: string, phone?: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, firstName: string, lastName: string, phone?: string, role?: 'PATIENT' | 'DOCTOR') => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -242,7 +242,7 @@ export const SupabaseAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return { error };
   };
 
-  const signUp = async (email: string, password: string, firstName: string, lastName: string, phone?: string) => {
+  const signUp = async (email: string, password: string, firstName: string, lastName: string, phone?: string, role: 'PATIENT' | 'DOCTOR' = 'PATIENT') => {
     if (IS_DEMO) {
       return { error: { message: 'Inscription désactivée en mode démo' } };
     }
@@ -256,6 +256,7 @@ export const SupabaseAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         firstName,
         lastName,
         phone,
+        role,
       });
 
       if (result.success && result.user) {

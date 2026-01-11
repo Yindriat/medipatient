@@ -13,11 +13,11 @@ SELECT
         WHEN p.email = 'moussa.coulibaly@medipatient.com' THEN '1995-07-28'::date
     END,
     CASE
-        WHEN p.email = 'aicha.diabate@medipatient.com' THEN 'FEMALE'
-        WHEN p.email = 'ibrahim.kone@medipatient.com' THEN 'MALE'
-        WHEN p.email = 'mariam.bamba@medipatient.com' THEN 'FEMALE'
-        WHEN p.email = 'fatou.sanogo@medipatient.com' THEN 'FEMALE'
-        WHEN p.email = 'moussa.coulibaly@medipatient.com' THEN 'MALE'
+        WHEN p.email = 'aicha.diabate@medipatient.com' THEN 'female'
+        WHEN p.email = 'ibrahim.kone@medipatient.com' THEN 'male'
+        WHEN p.email = 'mariam.bamba@medipatient.com' THEN 'female'
+        WHEN p.email = 'fatou.sanogo@medipatient.com' THEN 'female'
+        WHEN p.email = 'moussa.coulibaly@medipatient.com' THEN 'male'
     END,
     CASE
         WHEN p.email = 'aicha.diabate@medipatient.com' THEN 'O+'

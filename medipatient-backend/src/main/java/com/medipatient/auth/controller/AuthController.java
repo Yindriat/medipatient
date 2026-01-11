@@ -34,9 +34,9 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Inscription patient", description = "Crée un nouveau compte patient et génère un token JWT")
+    @Operation(summary = "Inscription utilisateur", description = "Crée un nouveau compte utilisateur (patient ou médecin) et génère un token JWT")
     public ResponseEntity<LoginResponseDto> register(@Valid @RequestBody RegisterRequestDto registerRequest) {
-        LoginResponseDto response = jwtAuthService.registerPatient(registerRequest);
+        LoginResponseDto response = jwtAuthService.registerUser(registerRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

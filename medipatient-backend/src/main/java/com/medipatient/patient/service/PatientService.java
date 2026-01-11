@@ -146,4 +146,10 @@ public class PatientService {
     public List<Object[]> getBloodTypeStatistics() {
         return patientRepository.countByBloodType();
     }
+
+    @Transactional(readOnly = true)
+    public Page<PatientDto> getPatientsByDoctorUserId(UUID doctorUserId, Pageable pageable) {
+        return patientRepository.findPatientsByDoctorUserId(doctorUserId, pageable)
+                .map(patientMapper::toDto);
+    }
 }

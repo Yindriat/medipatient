@@ -169,10 +169,10 @@ public class JwtAuthService {
     }
 
     /**
-     * Inscrit un nouveau patient et génère un token JWT
+     * Inscrit un nouvel utilisateur (patient ou médecin) et génère un token JWT
      */
     @Transactional
-    public LoginResponseDto registerPatient(RegisterRequestDto registerRequest) {
+    public LoginResponseDto registerUser(RegisterRequestDto registerRequest) {
         log.debug("Tentative d'inscription pour: {}", registerRequest.getEmail());
 
         // Validation des données d'entrée
@@ -197,26 +197,38 @@ public class JwtAuthService {
 
         try {
             // Création du profil utilisateur
+            Profile.Role userRole = Profile.Role.PATIENT; // Default
+            if (registerRequest.getRole() != null) {
+                try {
+                    userRole = Profile.Role.valueOf(registerRequest.getRole());
+                } catch (IllegalArgumentException e) {
+                    log.warn("Rôle invalide fourni: {}, utilisation du rôle PATIENT par défaut", registerRequest.getRole());
+                }
+            }
+            
             Profile profile = Profile.builder()
                     .firstName(registerRequest.getFirstName().trim())
                     .lastName(registerRequest.getLastName().trim())
                     .email(registerRequest.getEmail().toLowerCase().trim())
                     .phone(registerRequest.getPhone() != null ? registerRequest.getPhone().trim() : null)
                     .password(passwordEncoder.encode(registerRequest.getPassword()))
-                    .role(Profile.Role.PATIENT)
+                    .role(userRole)
                     .enabled(true)
                     .build();
 
             Profile savedProfile = profileRepository.save(profile);
             log.info("Profil créé avec succès pour: {} (ID: {})", savedProfile.getEmail(), savedProfile.getId());
 
-            // Création de l'enregistrement patient associé
-            Patient patient = Patient.builder()
-                    .user(savedProfile)
-                    .build();
+            // Création de l'enregistrement patient associé seulement si c'est un patient
+            Patient savedPatient = null;
+            if (userRole == Profile.Role.PATIENT) {
+                Patient patient = Patient.builder()
+                        .user(savedProfile)
+                        .build();
 
-            Patient savedPatient = patientRepository.save(patient);
-            log.info("Enregistrement patient créé avec succès (ID: {})", savedPatient.getId());
+                savedPatient = patientRepository.save(patient);
+                log.info("Enregistrement patient créé avec succès (ID: {})", savedPatient.getId());
+            }
 
             // Génération du token JWT pour auto-login après inscription
             UserDetails userDetails = userDetailsService.loadUserByUsername(savedProfile.getEmail());
@@ -226,7 +238,9 @@ public class JwtAuthService {
             extraClaims.put("role", savedProfile.getRole().toString());
             extraClaims.put("firstName", savedProfile.getFirstName());
             extraClaims.put("lastName", savedProfile.getLastName());
-            extraClaims.put("patientId", savedPatient.getId().toString());
+            if (savedPatient != null) {
+                extraClaims.put("patientId", savedPatient.getId().toString());
+            }
             
             String jwtToken = jwtService.generateToken(extraClaims, userDetails);
 
